@@ -1,0 +1,34 @@
+# Xcode
+*.xcworkspace
+*.xcuserdata
+*.xcuserstate
+*.xcscmblueprint
+**/xcshareddata/
+**/xcuserdata/
+DerivedData/
+build/
+*.hmap
+*.ipa
+*.dSYM
+*.app
+*.framework
+# Swift Package Manager
+/.build
+/Packages
+/Package.resolved
+# CocoaPods
+Pods/
+# Xcode Archives
+*.xcarchive
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+# Misc
+*.mode1v3
+*.pbxuser
+*.perspectivev3
+*.xccheckout
+*.xcresult
+*.moved-aside
+*.xcuserstate
+*.swp
