@@ -1,0 +1,24 @@
+name: DemoSwiftUI01
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: '16.0'
+  developmentLanguage: Swift
+configs:
+  Debug: debug
+  Release: release
+settings:
+  INFO_PLIST_FILE: DemoSwiftUI01/Info.plist
+  SWIFT_VERSION: '5.0'
+  IPHONEOS_DEPLOYMENT_TARGET: '16.0'
+targets:
+  DemoSwiftUI01:
+    type: application
+    platform: iOS
+    deploymentTarget: '16.0'
+    sources:
+      - path: DemoSwiftUI01
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.DemoSwiftUI01
+      INFOPLIST_FILE: DemoSwiftUI01/Info.plist
+      SWIFT_VERSION: '5.0'
