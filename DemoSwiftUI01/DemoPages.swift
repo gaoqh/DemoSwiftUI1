@@ -18,27 +18,22 @@ struct StateDemoView: View {
     @State private var currentInput = ""
     @State private var taskList = [String]()
     
-    var computedValue: String {
-        currentInput = "fff33"
-        return currentInput
-    }
-    
-    init() {
-        currentInput.append("ff")
-    }
-
     var body: some View {
-        
-//        currentInput = "ff"
         VStack(spacing: 16) {
             HStack(spacing: 12) {
                 TextField("输入新任务", text: $currentInput)
                     .textFieldStyle(.roundedBorder)
-                Button(computedValue) {
+                Button("add") {
                     addTask()
                 }
                 .disabled(currentInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .buttonStyle(.borderedProminent)
+                
+                // ⚠️ 错误场景：添加重复任务导致 ForEach 标识冲突
+                Button("Add Duplicate") {
+                    addDuplicateTask()
+                }
+                .buttonStyle(.bordered)
             }
             .padding(.horizontal)
 
@@ -69,6 +64,11 @@ struct StateDemoView: View {
         guard !trimmed.isEmpty else { return }
         taskList.append(trimmed)
         currentInput = ""
+    }
+    
+    // ⚠️ 错误场景：添加重复任务，导致 ForEach 标识冲突
+    private func addDuplicateTask() {
+        taskList.append("Buy milk")
     }
 
     private func completeTask(_ task: String) {
@@ -303,6 +303,38 @@ struct EnvironmentObjectDemoView: View {
     }
 }
 
+// MARK: - NavigationStack 跳转异常演示
+struct NavigationErrorDemoView: View {
+    @Binding var path: NavigationPath
+    @State private var count = 0
+    
+    init(path: Binding<NavigationPath>) {
+        _path = path
+        
+    }
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("NavigationStack Error Demo")
+                .font(.title2)
+                .bold()
+            
+            Text("当前 count: \(count)")
+            
+            
+            // ⚠️ 错误场景3：在视图渲染过程中触发导航
+            NavigationLink(value: DemoDestination.state) {
+                Text("Recursive Navigation")
+            }
+            .onAppear {
+                
+            }
+        }
+        .padding()
+        .navigationTitle("Navigation Error")
+    }
+}
+
 // MARK: - Nested EnvironmentObject demo (multi-layer)
 struct EnvironmentNestedParentView: View {
     var body: some View {
@@ -361,8 +393,8 @@ struct DemoPages_Previews: PreviewProvider {
             EnvironmentDemoView()
             EnvironmentObjectDemoView()
                 .environmentObject(DemoAppViewModel())
-//            EnvironmentNestedParentView()
-//                .environmentObject(DemoAppViewModel())
+            EnvironmentNestedParentView()
+                .environmentObject(DemoAppViewModel())
         }
     }
 }
