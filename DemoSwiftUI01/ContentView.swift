@@ -10,6 +10,8 @@ struct ContentView: View {
                 NavigationLink("@Binding", value: DemoDestination.binding)
                 NavigationLink("@StateObject + @Published", value: DemoDestination.observedObject)
                 NavigationLink("NavigationStack Error", value: DemoDestination.navigationError)
+                NavigationLink(".task {} vs onAppear", value: DemoDestination.taskVsOnAppear)
+                NavigationLink("Combine Debug", value: DemoDestination.combine)
             }
             .navigationTitle("SwiftUI Demo Pages")
             .navigationDestination(for: DemoDestination.self) { destination in
@@ -21,7 +23,11 @@ struct ContentView: View {
                 case .observedObject:
                     ObservedObjectDemoView()
                 case .navigationError:
-                    NavigationErrorDemoView(path: $path)  // ❌ 错误场景
+                    NavigationErrorDemoView(path: $path)
+                case .taskVsOnAppear:
+                    TaskVsOnAppearDemoView()
+                case .combine:
+                    CombineDemoView()
                 }
             }
         }
@@ -34,6 +40,8 @@ enum DemoDestination: Hashable {
     case binding
     case observedObject
     case navigationError
+    case taskVsOnAppear
+    case combine
 }
 
 struct ContentView_Previews: PreviewProvider {

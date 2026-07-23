@@ -1,16 +1,66 @@
 import SwiftUI
+import Combine
 
-@MainActor
-final class DemoAppViewModel: ObservableObject {
-    @Published var sharedText = "EnvironmentObject demo"
-    @Published var count = 0
-
-    func increment() {
-        count += 1
-    }
-
-    func updateSharedText() {
-        sharedText = "Updated at \(Date().formatted(.dateTime.hour().minute().second()))"
+struct TaskVsOnAppearDemoView: View {
+    @StateObject private var viewModel = TaskDemoViewModel()
+    @State private var switchCount = 0
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            Text(".task {} vs onAppear")
+                .font(.title2)
+                .bold()
+            
+            // ⚠️ 错误场景1：onAppear 中的异步任务不会自动取消
+            Section(header: Text("❌ onAppear (错误示范)")) {
+                Text(viewModel.appearResult)
+                    .foregroundColor(.red)
+                if viewModel.isAppearRunning {
+                    ProgressView("Loading...")
+                }
+                Button("Start onAppear Task") {
+                    // ⚠️ 错误：手动调用 onAppear 中的任务，不会自动取消
+                    viewModel.fetchDataWithAppear { result in
+                        viewModel.appearResult = result
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(viewModel.isAppearRunning)
+            }
+            
+            // ✅ 正确场景：.task {} 会自动取消异步任务
+            Section(header: Text("✅ .task {} (正确示范)")) {
+                Text(viewModel.taskResult)
+                    .foregroundColor(.green)
+                if viewModel.isTaskRunning {
+                    ProgressView("Loading...")
+                }
+            }
+            .task {
+                // ✅ 正确：使用 .task 启动异步任务
+                await viewModel.fetchDataWithTask()
+            }
+            
+            // 切换视图测试取消效果
+            Button("Switch Tab (\(switchCount))") {
+                switchCount += 1
+            }
+            .buttonStyle(.borderedProminent)
+            
+            // ⚠️ 错误场景2：onAppear 重复执行问题
+            Section(header: Text("⚠️ onAppear 重复执行")) {
+                Text("Switch count: \(switchCount)")
+                Text("每次切换回来，onAppear 都会重新执行")
+            }
+        }
+        .padding()
+        .navigationTitle("Task vs OnAppear")
+        .onAppear {
+            // ⚠️ 错误：在这里启动异步任务，视图消失时不会取消
+            viewModel.fetchDataWithAppear { result in
+                viewModel.appearResult = result
+            }
+        }
     }
 }
 
@@ -133,17 +183,6 @@ struct BindingChildView: View {
         TextField("Enter text", text: $text)
             .textFieldStyle(.roundedBorder)
             .padding(.horizontal)
-    }
-}
-
-@MainActor
-final class ObservableDemoViewModel: ObservableObject {
-    @Published var message = "Hello from ViewModel"
-    @Published var count = 0
-
-    func increment() {
-        count += 1
-        message = "Count is now \(count)"
     }
 }
 
@@ -385,7 +424,16 @@ struct EnvironmentNestedChildView: View {
 struct DemoPages_Previews: PreviewProvider {
     static var previews: some View {
         Group {
+            // iPhone 设备预览
             StateDemoView()
+                .previewDevice("iPhone 15")
+                .previewDisplayName("iPhone 15")
+            
+            StateDemoView()
+                .previewDevice("iPhone 15 Pro Max")
+                .previewDisplayName("iPhone 15 Pro Max")
+            
+            // 其他页面预览
             BindingDemoView()
             ObservedObjectDemoView()
             AppStorageSceneStorageDemoView()
@@ -395,6 +443,8 @@ struct DemoPages_Previews: PreviewProvider {
                 .environmentObject(DemoAppViewModel())
             EnvironmentNestedParentView()
                 .environmentObject(DemoAppViewModel())
+            TaskVsOnAppearDemoView()
+            CombineDemoView()
         }
     }
 }
