@@ -23,20 +23,6 @@ struct CombineDemoView: View {
                         .font(.subheadline)
                 }
                 
-                // MARK: - 2. debounce 防抖
-                Section(header: Text("✅ debounce 防抖 (0.5s)")) {
-                    Text(viewModel.debouncedText)
-                        .foregroundColor(.green)
-                        .font(.subheadline)
-                }
-                
-                // MARK: - 3. removeDuplicates 过滤重复
-                Section(header: Text("✅ removeDuplicates 去重")) {
-                    Text(viewModel.filteredText)
-                        .foregroundColor(.orange)
-                        .font(.subheadline)
-                }
-                
                 // MARK: - 4. PassthroughSubject vs CurrentValueSubject
                 Section(header: Text("📚 Subject 对比")) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -98,7 +84,46 @@ struct CombineDemoView: View {
                     .buttonStyle(.bordered)
                 }
                 
-                // MARK: - 7. 数据流链路说明
+                // MARK: - 7. ⚠️ flatMap 错误中断演示
+                Section(header: Text("⚠️ 实战: flatMap 错误中断")) {
+                    Text("场景说明: flatMap 内部子 Publisher 失败会中断整条数据流")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    
+                    HStack {
+                        Button(viewModel.flatMapStreamActive ? "⏹️ 停止" : "▶️ 开始") {
+                            if viewModel.flatMapStreamActive {
+                                viewModel.stopFlatMapStream()
+                            } else {
+                                viewModel.startFlatMapStream()
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        
+                        Button("📤 发送数据") {
+                            viewModel.sendToFlatMapStream("request-\(Date().timeIntervalSince1970)")
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(!viewModel.flatMapStreamActive)
+                    }
+                    
+                    // 历史记录
+                    if !viewModel.flatMapHistory.isEmpty {
+                        Text("数据流历史:")
+                            .font(.caption)
+                        ForEach(viewModel.flatMapHistory, id: \.self) { item in
+                            Text(item)
+                                .font(.caption)
+                                .foregroundColor(item.contains("❌") ? .red : .green)
+                        }
+                    } else {
+                        Text("点击 '开始' 启动数据流，然后点击 '发送数据'")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                
+                // MARK: - 8. 数据流链路说明
                 Section(header: Text("📖 数据流链路")) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("1. TextField → @State inputText")

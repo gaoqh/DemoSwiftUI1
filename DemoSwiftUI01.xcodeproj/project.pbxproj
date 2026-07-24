@@ -22,7 +22,7 @@
 		01E882E6301269300098665F /* CombineDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombineDemoView.swift; sourceTree = "<group>"; };
 		01E882E7301269300098665F /* CombineViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombineViewModel.swift; sourceTree = "<group>"; };
 		0B43EF6EEA33A11B60EB8231 /* DemoSwiftUI01App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoSwiftUI01App.swift; sourceTree = "<group>"; };
-		0DCED4BFD48E27AB76DA50D5 /* DemoSwiftUI01.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DemoSwiftUI01.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0DCED4BFD48E27AB76DA50D5 /* DemoSwiftUI01.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DemoSwiftUI01.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		513BB808655F0E586535EB98 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		628C6D004918DFD42A8A83F6 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		9A8D0B4BDA0417A29AFB7340 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -217,6 +217,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				INFOPLIST_FILE = DemoSwiftUI01/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (

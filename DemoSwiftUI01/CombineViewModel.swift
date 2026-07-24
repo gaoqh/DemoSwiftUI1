@@ -13,6 +13,11 @@ class CombineDemoViewModel: ObservableObject {
     @Published var errorMessage = ""
     @Published var isLoading = false
     
+    // MARK: - 去重统计属性
+    @Published var totalReceived = 0      // 总共收到的数据次数
+    @Published var uniqueReceived = 0     // 去重后的数据次数
+    @Published var history = [String]()   // 去重后的历史记录
+    
     // MARK: - Subject
     let inputSubject = PassthroughSubject<String, Never>()
     let currentValueSubject = CurrentValueSubject<String, Never>("初始值")
@@ -25,30 +30,33 @@ class CombineDemoViewModel: ObservableObject {
     }
     
     private func setupCombinePipelines() {
-        // ⚠️ 错误场景1：忘记持有 AnyCancellable（取消注释看看效果）
-        // inputSubject
-        //     .sink { print("Received: \($0)") }
+        // 📊 统计总收到次数（包括重复值）
+        inputSubject
+            .sink { [weak self] _ in
+                self?.totalReceived += 1
+            }
+            .store(in: &cancellables)
         
-        // ✅ 正确：持有 AnyCancellable
+        // ✅ 基础订阅
         inputSubject
             .sink { [weak self] value in
                 self?.passthroughOutput = "PassthroughSubject: \(value)"
             }
             .store(in: &cancellables)
         
-        // ✅ 防抖 debounce 实战场景
+        // 🚀 实战场景1: 搜索框防抖（停止输入 0.5 秒后才搜索）
         inputSubject
             .debounce(for: .seconds(0.5), scheduler: DispatchQueue.main)
-            .sink { [weak self] value in
-                self?.debouncedText = "Debounced: \(value)"
+            .sink { [weak self] searchText in
+                self?.performSearch(query: searchText)
             }
             .store(in: &cancellables)
         
-        // ✅ 过滤 removeDuplicates 实战场景
+        // 🚀 实战场景2: 状态变化监听（过滤连续重复值）
         inputSubject
             .removeDuplicates()
             .sink { [weak self] value in
-                self?.filteredText = "Filtered: \(value)"
+                self?.onStateChanged(newValue: value)
             }
             .store(in: &cancellables)
         
@@ -58,6 +66,33 @@ class CombineDemoViewModel: ObservableObject {
                 self?.currentValueOutput = "CurrentValueSubject: \(value)"
             }
             .store(in: &cancellables)
+        
+    }
+    
+    // MARK: - 实战方法
+    
+    /// 模拟搜索请求（防抖实战）
+    private func performSearch(query: String) {
+        guard !query.isEmpty else {
+            debouncedText = ""
+            return
+        }
+        
+        debouncedText = "🔍 正在搜索: '\(query)'..."
+        
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1) { [weak self] in
+            DispatchQueue.main.async {
+                let resultCount = query.count * 10
+                self?.debouncedText = "✅ 搜索完成: 找到 \(resultCount) 个关于 '\(query)' 的结果"
+            }
+        }
+    }
+    
+    /// 状态变化处理（去重实战）
+    private func onStateChanged(newValue: String) {
+        uniqueReceived += 1
+        history.append(newValue)
+        filteredText = "🔄 状态更新: \(newValue) (去重后第 \(uniqueReceived) 次)"
     }
     
     // MARK: - ⚠️ flatMap 错误场景演示
@@ -73,7 +108,6 @@ class CombineDemoViewModel: ObservableObject {
             .sink(receiveCompletion: { [weak self] completion in
                 self?.isLoading = false
                 if case .failure(let error) = completion {
-                    // ⚠️ flatMap 遇到 Error 会中断整条数据流
                     self?.errorMessage = "FlatMap Error: \(error.localizedDescription)"
                 }
             }, receiveValue: { [weak self] result in
@@ -82,13 +116,61 @@ class CombineDemoViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
+    // MARK: - ⚠️ flatMap 错误中断演示（持续数据流）
+    @Published var flatMapStreamActive = false
+    @Published var flatMapHistory = [String]()
+    private var flatMapStreamCancellable: AnyCancellable?
+    
+    func startFlatMapStream() {
+        flatMapHistory.removeAll()
+        flatMapStreamActive = true
+        
+        // 创建一个持续的数据流
+        let streamSubject = PassthroughSubject<String, Never>()
+        
+        // ✅ 使用 catch 捕获错误，管道不会中断
+        flatMapStreamCancellable = streamSubject
+            .flatMap { [weak self] input -> AnyPublisher<String, Never> in
+                // 使用空合运算符处理 [weak self]
+                self?.fetchRemoteData(input: input)
+                    .catch { Just("❌ Error: \($0.localizedDescription)").eraseToAnyPublisher() }
+                    .eraseToAnyPublisher()
+                ?? Just("❌ Self is nil").eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(receiveCompletion: { [weak self] completion in
+                self?.flatMapStreamActive = false
+                if case .failure(let error) = completion {
+                    self?.flatMapHistory.append("❌ 管道中断: \(error.localizedDescription)")
+                } else {
+                    self?.flatMapHistory.append("✅ 管道正常结束")
+                }
+            }, receiveValue: { [weak self] result in
+                self?.flatMapHistory.append("✅ \(result)")
+            })
+        
+        // 保存 streamSubject 以便后续发送数据
+        self.flatMapStreamSubject = streamSubject
+    }
+    
+    private var flatMapStreamSubject: PassthroughSubject<String, Never>?
+    
+    func sendToFlatMapStream(_ value: String) {
+        flatMapStreamSubject?.send(value)
+    }
+    
+    func stopFlatMapStream() {
+        flatMapStreamSubject?.send(completion: .finished)
+        flatMapStreamCancellable?.cancel()
+        flatMapStreamActive = false
+    }
+    
     // 模拟远程数据请求（可能失败）
     private func fetchRemoteData(input: String) -> AnyPublisher<String, Error> {
         let delay = Double.random(in: 0.5...2.0)
         
         return Future<String, Error> { promise in
             DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
-                // 50% 概率失败
                 if Bool.random() {
                     promise(.success("Success: \(input) processed"))
                 } else {
@@ -123,7 +205,9 @@ class CombineDemoViewModel: ObservableObject {
         currentValueOutput = "CurrentValueSubject: 初始值"
         errorMessage = ""
         isLoading = false
-        // 重新设置 Combine 管道
+        totalReceived = 0
+        uniqueReceived = 0
+        history.removeAll()
         cancellables.removeAll()
         setupCombinePipelines()
     }
