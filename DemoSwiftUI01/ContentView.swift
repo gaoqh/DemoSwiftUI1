@@ -12,6 +12,7 @@ struct ContentView: View {
                 NavigationLink("NavigationStack Error", value: DemoDestination.navigationError)
                 NavigationLink(".task {} vs onAppear", value: DemoDestination.taskVsOnAppear)
                 NavigationLink("Combine Debug", value: DemoDestination.combine)
+                NavigationLink("Structured Concurrency", value: DemoDestination.concurrency)
             }
             .navigationTitle("SwiftUI Demo Pages")
             .navigationDestination(for: DemoDestination.self) { destination in
@@ -28,6 +29,8 @@ struct ContentView: View {
                     TaskVsOnAppearDemoView()
                 case .combine:
                     CombineDemoView()
+                case .concurrency:
+                    ConcurrencyDemoView()
                 }
             }
         }
@@ -42,6 +45,7 @@ enum DemoDestination: Hashable {
     case navigationError
     case taskVsOnAppear
     case combine
+    case concurrency
 }
 
 struct ContentView_Previews: PreviewProvider {
