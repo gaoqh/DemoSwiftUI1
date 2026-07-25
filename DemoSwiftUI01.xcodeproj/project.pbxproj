@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		01A42F013013A572009D50A0 /* ConcurrencyDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A42F003013A572009D50A0 /* ConcurrencyDemoView.swift */; };
+		01A42F033013B235009D50A0 /* ActorDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A42F023013B235009D50A0 /* ActorDemoView.swift */; };
+		01A42F063013B72C009D50A0 /* TaskCancellationDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A42F053013B72C009D50A0 /* TaskCancellationDemoView.swift */; };
+		01A42F073013B72C009D50A0 /* AsyncBridgingDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A42F043013B72C009D50A0 /* AsyncBridgingDemoView.swift */; };
 		01E882AA300F6D670098665F /* DemoPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E882A9300F6D670098665F /* DemoPages.swift */; };
 		01E882E5301265C60098665F /* ViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E882E4301265C60098665F /* ViewModels.swift */; };
 		01E882E8301269300098665F /* CombineViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01E882E7301269300098665F /* CombineViewModel.swift */; };
@@ -19,6 +22,9 @@
 
 /* Begin PBXFileReference section */
 		01A42F003013A572009D50A0 /* ConcurrencyDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConcurrencyDemoView.swift; sourceTree = "<group>"; };
+		01A42F023013B235009D50A0 /* ActorDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActorDemoView.swift; sourceTree = "<group>"; };
+		01A42F043013B72C009D50A0 /* AsyncBridgingDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncBridgingDemoView.swift; sourceTree = "<group>"; };
+		01A42F053013B72C009D50A0 /* TaskCancellationDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCancellationDemoView.swift; sourceTree = "<group>"; };
 		01E882A9300F6D670098665F /* DemoPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPages.swift; sourceTree = "<group>"; };
 		01E882E4301265C60098665F /* ViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ViewModels.swift; path = /Users/gaoqinghua/ViewModels.swift; sourceTree = "<absolute>"; };
 		01E882E6301269300098665F /* CombineDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombineDemoView.swift; sourceTree = "<group>"; };
@@ -50,6 +56,9 @@
 		FC1A2FE7C647A710CAB6C70D /* DemoSwiftUI01 */ = {
 			isa = PBXGroup;
 			children = (
+				01A42F043013B72C009D50A0 /* AsyncBridgingDemoView.swift */,
+				01A42F053013B72C009D50A0 /* TaskCancellationDemoView.swift */,
+				01A42F023013B235009D50A0 /* ActorDemoView.swift */,
 				01A42F003013A572009D50A0 /* ConcurrencyDemoView.swift */,
 				01E882A9300F6D670098665F /* DemoPages.swift */,
 				01E882E4301265C60098665F /* ViewModels.swift */,
@@ -135,6 +144,9 @@
 				01E882E9301269300098665F /* CombineDemoView.swift in Sources */,
 				01E882AA300F6D670098665F /* DemoPages.swift in Sources */,
 				01A42F013013A572009D50A0 /* ConcurrencyDemoView.swift in Sources */,
+				01A42F033013B235009D50A0 /* ActorDemoView.swift in Sources */,
+				01A42F063013B72C009D50A0 /* TaskCancellationDemoView.swift in Sources */,
+				01A42F073013B72C009D50A0 /* AsyncBridgingDemoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
